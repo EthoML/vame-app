@@ -12,7 +12,7 @@
             "type": "integer",
             "title": "Max Epochs",
             "description": "Maximum number of training epochs",
-            "default": 20
+            "default": 500
         },
         "learning_rate": {
             "type": "number",

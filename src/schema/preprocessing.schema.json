@@ -23,7 +23,7 @@
             "type": "number",
             "title": "Confidence Threshold",
             "description": "Keypoints below this confidence are dropped and interpolated.",
-            "default": 0.99,
+            "default": 0.8,
             "minimum": 0,
             "maximum": 1,
             "subfield": true,

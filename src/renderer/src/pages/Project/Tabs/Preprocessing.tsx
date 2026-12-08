@@ -85,11 +85,17 @@ const Preprocessing = ({
       console.error("Error handling egocentric_data:", err)
     }
 
+    // Default to Pelvis (centered) and Tailbase (orientation) when the project has them (any case);
+    // otherwise the first keypoint for centered and the second for orientation.
+    const findKeypoint = (name: string) => keypoints_names.find((k) => k.toLowerCase() === name.toLowerCase())
+    const defaultCentered = findKeypoint("Pelvis") || keypoints_names[0] || ""
+    const defaultOrientation =
+      findKeypoint("Tailbase") || keypoints_names.find((k) => k !== defaultCentered) || defaultCentered
+
     // Initialize states with safe defaults
     let states: any = {
-      // Default to first keypoint for centered and second for orientation if available
-      centered_reference_keypoint: keypoints_names[0] || "",
-      orientation_reference_keypoint: keypoints_names[1] || keypoints_names[0] || "",
+      centered_reference_keypoint: defaultCentered,
+      orientation_reference_keypoint: defaultOrientation,
       // Add the new boolean fields with their default values
       run_lowconf_cleaning: true,
       run_egocentric_alignment: true,
@@ -113,7 +119,7 @@ const Preprocessing = ({
           run_savgol_filtering: formData?.run_savgol_filtering !== undefined ? formData.run_savgol_filtering : true,
           run_rescaling: formData?.run_rescaling !== undefined ? formData.run_rescaling : true,
           // Per-step parameters (only applied by VAME when their step is enabled).
-          pose_confidence: formData?.pose_confidence ?? 0.99,
+          pose_confidence: formData?.pose_confidence ?? 0.8,
           robust: formData?.robust !== undefined ? formData.robust : true,
           iqr_factor: formData?.iqr_factor ?? 4,
           savgol_length: formData?.savgol_length ?? 5,
@@ -125,14 +131,14 @@ const Preprocessing = ({
         console.error("Error in form submission:", err)
         // Fallback to a minimal valid submission
         onFormSubmit({
-          centered_reference_keypoint: keypoints_names[0] || "",
-          orientation_reference_keypoint: keypoints_names[1] || keypoints_names[0] || "",
+          centered_reference_keypoint: defaultCentered,
+          orientation_reference_keypoint: defaultOrientation,
           run_lowconf_cleaning: true,
           run_egocentric_alignment: true,
           run_outlier_cleaning: true,
           run_savgol_filtering: true,
           run_rescaling: true,
-          pose_confidence: 0.99,
+          pose_confidence: 0.8,
           robust: true,
           iqr_factor: 4,
           savgol_length: 5,
